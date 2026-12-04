@@ -9,8 +9,8 @@ contributors:
   - v-aangie
 ms.topic: how-to
 ms.custom: 
-ms.date: 01/14/2026
-ms.author: jelenak
+ms.date: 12/04/2026
+ms.author: amongelluzzo
 ms.reviewer: angieandrews
 ---
 
@@ -29,7 +29,7 @@ The **AI Builder activity** page shows AI model and prompts activity, including 
 Learn more in [What is Power Apps?](/power-apps/powerapps-overview) and [Copilot Studio overview](/microsoft-copilot-studio/fundamentals-what-is-copilot-studio).
 
 1. Sign in to [Power Automate](https://make.powerautomate.com).
-1. On the navigation pane to the left, select **Automation Center**.
+1. On the navigation pane to the left, select **Automation center**. If it isn't visible, select **More** first.
 1. In the **Monitor** section, select **AI Builder activity**.
 1. (Optional) Review the activity on the page, and then customize the data that shows by filtering the timeframe or tool type.
 
@@ -63,8 +63,11 @@ If you want to monitor the use of your AI models and prompts, the **AI Builder a
 
 > [!NOTE]
 > - The monitoring data is stored in the **AI Event** table in your Dataverse instance. It persists in the table even if you delete the model, cloud flow, and app.
-> - You're required to have Create and Write access to this table to record AI model and prompt activity.
 > - The **AI Event** Dataverse table contains input of the AI model predict actions for text scenarios only.
+
+To record AI model and prompt activity, the user or application user that runs the model (for example, the connection identity of a cloud flow) needs these privileges on the **AI Event** table: **Create**, **Read** (at least *User* level), and **Write** (used when an asynchronous prediction updates its activity record). If **Create** or **Read** is missing, predictions still run and are billed, but no activity record is created. If only **Write** is missing, the record is created but asynchronous predictions stay in *Processing* and never show their final status. The *Environment Maker* role includes all three; custom roles must add them explicitly. Activity records are owned by the identity that ran the model. If people can't see activity produced by an application user, check that their security role can read **AI Event** rows they don't own.
+
+If activity is missing for a custom security role, check that the role also has **Read** on **Entity** (**Customization** tab) so all activity details are recorded.
 
 The data that you can display depends on your role.
 
@@ -74,6 +77,10 @@ The data that you can display depends on your role.
 | System Customizer | All activity for all AI models. |
 | Basic User | Only your own activity for the AI models that you have access to. |
 | Environment Maker | Only your own activity for the AI models that you have access to. |
+
+### Troubleshoot missing activity
+
+AI Builder activity is empty for a flow that runs as an application user. Add **Create**, **Read** and **Write** on **AI Event** to the app user's security role.
 
 ## Manage AI Builder activity monitoring data
 
